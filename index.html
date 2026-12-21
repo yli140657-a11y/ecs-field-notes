@@ -1,1 +1,33 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>阿里云 ECS 更换系统盘前的检查清单</title><style>body{font:1.05rem/1.8 system-ui,sans-serif;color:#182132;background:#f5f7fa;margin:0}main{max-width:44rem;margin:auto;padding:3rem 1.25rem}h1,h2{line-height:1.35}a{color:#1454a4}</style><main><h1>阿里云 ECS 更换系统盘前的检查清单</h1><p>更换系统盘前，先确认哪些文件和配置只存在于旧系统盘。即使业务数据放在独立数据盘，应用配置、服务账号和启动脚本也可能仍依赖旧系统。</p><h2>清点系统盘与数据盘</h2><p>记录实例、系统盘和数据盘的标识、挂载点以及启动顺序。核对应用配置、计划任务、日志和证书的保存位置。备份关键数据，并确认快照或外部备份可以在预期环境中恢复。</p><h2>先确定停机和恢复窗口</h2><p>以 ECS 控制台所选实例和镜像显示的限制为准，确认所需的停机时间、登录方式和回退方案。提前记录安全组规则和应用启动步骤，保留可用的控制台访问方式。</p><h2>用实际请求验收</h2><p>新系统启动后，核对数据盘挂载、服务监听、日志和监控。分别验证健康检查及一个代表性的业务请求。若发现数据盘没有挂载，先查设备标识和文件系统，避免误初始化现有盘。</p><p>更多选型与运维说明见 <a href="https://yunecspro.com/">阿里云 ECS 专题站</a>。需要协助可通过 <a href="https://t.me/ak6793">Telegram 咨询</a>。</p><footer>云智慧技术笔记，本文使用 AI 辅助撰写。</footer></main></html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>阿里云 ECS 更换系统盘前的检查清单</title><style>body{font:1.05rem/1.8 system-ui,sans-serif;color:#182132;background:#f5f7fa;margin:0}main{max-width:44rem;margin:auto;padding:3rem 1.25rem}h1,h2{line-height:1.35}a{color:#1454a4}
+main{overflow-wrap:anywhere}
+.notes-jump{display:inline-block;font-size:.92rem;text-underline-offset:.25em}
+.notes{margin-top:2.4rem;padding:1.5rem clamp(1rem,4vw,1.8rem);background:#fff;border:1px solid #dce6ee;border-radius:1rem}
+.notes h2{margin:0;font-size:1.35rem}
+.notes h3{font-size:.93rem;font-weight:650;color:#475a68;margin:1.45rem 0 .2rem}
+.notes ul{padding:0;list-style:none;margin:0}
+.notes li{border-top:1px solid #e4ebf2}
+.notes a{display:block;text-decoration-thickness:1px;text-underline-offset:.23em;text-decoration-color:#a9bed8;line-height:1.6;padding:.68rem 0}
+.notes a:visited{color:#574475}
+.notes a:focus-visible,.notes-jump:focus-visible{outline:2px solid #1261b4;outline-offset:3px}
+.notes a:hover{text-decoration-color:currentColor}
+</style><main><a class="notes-jump" href="#read-next">本站另有 9 篇笔记，按问题查阅 ↓</a><h1>阿里云 ECS 更换系统盘前的检查清单</h1><p>更换系统盘前，先确认哪些文件和配置只存在于旧系统盘。即使业务数据放在独立数据盘，应用配置、服务账号和启动脚本也可能仍依赖旧系统。</p><h2>清点系统盘与数据盘</h2><p>记录实例、系统盘和数据盘的标识、挂载点以及启动顺序。核对应用配置、计划任务、日志和证书的保存位置。备份关键数据，并确认快照或外部备份可以在预期环境中恢复。</p><h2>先确定停机和恢复窗口</h2><p>以 ECS 控制台所选实例和镜像显示的限制为准，确认所需的停机时间、登录方式和回退方案。提前记录安全组规则和应用启动步骤，保留可用的控制台访问方式。</p><h2>用实际请求验收</h2><p>新系统启动后，核对数据盘挂载、服务监听、日志和监控。分别验证健康检查及一个代表性的业务请求。若发现数据盘没有挂载，先查设备标识和文件系统，避免误初始化现有盘。</p><p>更多选型与运维说明见 <a href="https://yunecspro.com/">阿里云 ECS 专题站</a>。需要协助可通过 <a href="https://t.me/ak6793">Telegram 咨询</a>。</p><footer>云智慧技术笔记，本文使用 AI 辅助撰写。</footer><nav class="notes" id="read-next" aria-labelledby="notes-title">
+<h2 id="notes-title">按问题查阅其他笔记</h2>
+<h3>实例与磁盘</h3>
+<ul>
+<li><a href="gce-stopped-or-deleted.html">用实例 ID 区分 GCE 停机、误删和同名重建</a></li>
+<li><a href="ecs-disk-capacity-inode-dec3.html">ECS 磁盘告警，先看容量还是 inode？</a></li>
+<li><a href="ecs-service-restart-check.html">ECS 重启后，从用户入口验证服务恢复</a></li>
+</ul>
+<h3>变更与演练</h3>
+<ul>
+<li><a href="ec2-backup-restore-test.html">EC2 有备份，如何验证能恢复？</a></li>
+<li><a href="gce-machine-type-maintenance-window.html">GCE 更换机器类型，要留多长维护窗口？</a></li>
+<li><a href="gce-firewall-health-check-rollback-dec8.html">GCE 防火墙变更，怎样检查健康探测与回退？</a></li>
+<li><a href="cross-cloud-cutover-observability-nov28.html">跨云切换如何比较监控基线与回退条件？</a></li>
+</ul>
+<h3>TRON 交易核对</h3>
+<ul>
+<li><a href="trc20-transfer-status.html">TRC20 转账待确认，如何区分上链和入账？</a></li>
+<li><a href="tron-contract-failure-receipt-dec2.html">从合约回执核对资源、费用和接收条件</a></li>
+</ul>
+</nav></main></html>
