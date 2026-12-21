@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<title>GCE 还在列表里，业务却停了，删除保护失效了吗？</title>
+<meta name="description" content="对照三份模拟值班记录，辨别同一实例停机、同名不同实例和证据不全。核对 GCE 的数字 ID、TERMINATED 状态和停机时间线，避免把健康告警当成删除记录。">
+<link rel="canonical" href="https://yunecs-field-notes.onrender.com/gce-stopped-or-deleted.html">
+<style>
+:root{--text:#132c42;--dim:#465f70;--ink:#173955;--edge:#c6d2da;--teal:#036764;--tint:#e5f2ef;--warn:#94441d;--paper:#fbfbf8}
+*{box-sizing:border-box}body{background:var(--paper);font:17px/1.85 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;color:var(--text);margin:0;font-variant-numeric:tabular-nums}
+article,footer{max-width:850px;padding:0 30px;margin:0 auto}header{padding:34px 0 0}.flag{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--teal);border-bottom:1px solid var(--edge);padding-bottom:13px}.flag time{color:var(--dim);font-weight:400}
+h1{font-size:clamp(27px,3.7vw,39px);letter-spacing:-.025em;line-height:1.35;margin:.65em 0 .45em;text-wrap:balance}p{margin:10px 0}h2{line-height:1.45;font-size:23px;letter-spacing:-.01em;margin:31px 0 10px}a{color:#005d77;text-decoration-thickness:1px;text-underline-offset:4px}
+code{font:600 .92em/1.45 ui-monospace,"Cascadia Mono",monospace;background:#e8eef1;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+.timeline{margin:19px 0 5px;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 22px;padding:20px 22px;background:var(--ink);color:#fff;border-radius:14px}
+.timeline li{font-size:15px;line-height:1.6;border-top:2px solid #79cdc4;padding-top:7px}.timeline b{display:block;color:#a8f0db;font:600 23px/1.5 ui-monospace,monospace;letter-spacing:.01em}.meta{font-size:14px;color:var(--dim);margin:5px 0 10px}
+.lab{border:1px solid var(--edge);background:#fff;border-radius:16px;margin:24px 0;padding:21px 24px}.lab h2{margin:0 0 5px}.cases{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 19px}button{border:1px solid #90aab4;color:var(--ink);background:white;padding:10px 14px;min-height:44px;cursor:pointer;line-height:1.4;font-family:inherit;font-size:15px;font-weight:600;border-radius:7px}
+button:hover{background:var(--tint)}button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}:focus-visible{outline:3px solid #1856af;outline-offset:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}dl{margin:0;min-width:0}dt{font-size:14px;color:var(--dim)}dd{margin:0;font-size:16px;font-weight:550;overflow-wrap:anywhere}dd strong{font-size:24px;letter-spacing:.03em;color:var(--ink);line-height:1.35}dd span{font-size:13px;font-weight:400}
+.out{margin:17px 0 0;background:var(--tint);border-left:4px solid var(--teal);padding:13px 17px;font-size:16px}
+.out b{font-size:18px;color:var(--teal)}.out p{margin:3px 0}.out[data-grade="hold"]{border-color:var(--warn);background:#fcf1e8}.out[data-grade="hold"] b{color:#80371a}
+ol.steps{padding-left:1.45em;margin:10px 0}ol.steps li+li{margin-top:12px}li::marker{color:var(--teal);font-weight:700}.sample{padding:12px 18px;border:1px solid var(--edge);border-radius:8px;background:#fff;font-size:16px}footer{color:var(--dim);font-size:14px;padding-bottom:42px}footer p{border-top:1px solid var(--edge);padding-top:15px;margin-top:24px}
+[hidden]{display:none!important}
+@media(max-width:615px){article,footer{padding-left:17px;padding-right:17px}header{padding-top:19px}body{font-size:16px;line-height:1.75}h2{font-size:21px}.lab{padding:17px 14px}.timeline{grid-template-columns:1fr;gap:10px;padding:14px 17px}.timeline li{display:flex;gap:15px;align-items:center;padding-top:8px;border-top:1px solid #53728a}.timeline li:first-child{border:0;padding-top:0}.timeline b{font-size:19px}.cases{gap:7px}button{font-size:14px;padding:9px 11px}.grid{gap:10px}dd{font-size:14px}dd strong{font-size:21px}.out{padding:12px}.out b{font-size:17px}.flag{font-size:13px}.sample{font-size:15px}}
+@media(max-width:334px){.grid{grid-template-columns:1fr}.timeline li{align-items:start}}
+@media print{body{background:white;font-size:13pt}.cases,.lab .meta{display:none}.timeline,.timeline b{color:var(--ink);background:white}.lab{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<article>
+<header>
+<div class="flag"><span>云端运维笔记　/　Google Compute Engine</span><time datetime="2026-12-21">2026 年 12 月 21 日</time></div>
+<h1>GCE 还在列表里，业务却停了，删除保护失效了吗？</h1>
+<p>仅凭停机告警无法判断删除保护失效。按 <a href="https://docs.cloud.google.com/compute/docs/instances/instance-lifecycle" rel="noopener">Compute Engine 实例生命周期</a>，<code>TERMINATED</code> 表示实例已停止。此时要确认列表中的机器和故障前是否为同一资源。</p>
+</header>
+<ol class="timeline" aria-label="三条模拟值班记录">
+<li><b>21:50</b>核对到删除保护已开启</li>
+<li><b>22:05</b>健康检查首次告警</li>
+<li><b>22:08</b>同名实例显示已停止</li>
+</ol>
+<p class="meta">模拟值班记录，时间均为北京时间。例中的实例为独立虚拟机。</p>
+<section class="lab" aria-labelledby="prompt">
+<h2 id="prompt">只补一列实例 ID，能改变判断吗？</h2>
+<p class="meta">项目、可用区和实例名相同。下列短编号仅用于演示，实际核对请看完整数字 ID。</p>
+<div class="cases" role="group" aria-label="选择故障前后两次记录" id="cases" hidden>
+<button type="button" aria-pressed="true" data-case="same">两次 ID 相同</button>
+<button type="button" aria-pressed="false" data-case="changed">同名，ID 不同</button>
+<button type="button" aria-pressed="false" data-case="unknown">缺少旧 ID</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="grid">
+<dl><dt>21:50　变更前</dt><dd><strong id="previous">7142</strong> <span>实例 ID</span></dd><dd>运行中 · 保护已开启</dd></dl>
+<dl><dt>22:08　告警后</dt><dd><strong id="current">7142</strong> <span>实例 ID</span></dd><dd>已停止 · 保护已开启</dd></dl>
+</div>
+<div class="out" id="advice"><b id="verdict">同一实例，先查停机经过</b><p id="detail">两次都看到保护开启，仍可能发生停机。先查停止操作的执行结果和系统关机日志，暂时不能确定发起方。</p></div>
+</div>
+<noscript><p>如果数字 ID 已变，必须分别追踪两台实例。若没有旧 ID，补齐变更前记录后再判断。下文列出检查方法。</p></noscript>
+</section>
+<h2>值班记录还缺哪三项？</h2>
+<ol class="steps">
+<li><strong>资源身份。</strong>把项目 ID、可用区、实例名和完整数字 ID 放在一起。ID 变了，不能用新实例的开关证明旧实例一直受保护。没有旧 ID 时，先从变更单、资产快照或历史审计记录补齐。</li>
+<li><strong>操作结果。</strong>统一时区，核对停止、重置或挂起请求的目标、完成时间与结果。再看客体操作系统是否自行关机。没有查到控制台操作，仍可能存在系统内部事件。</li>
+<li><strong>保护范围。</strong><a href="https://docs.cloud.google.com/compute/docs/instances/preventing-accidental-vm-deletion" rel="noopener">Google Cloud 删除保护说明</a>列出了无法拦截的动作，包括停止、重置、挂起和虚拟机内部关机。前后两次读到开关为真，也不能证明中间从未变化。</li>
+</ol>
+<h2>谁先发生，停机还是告警？</h2>
+<p>假设另查到同一实例在 22:03 有一次成功完成的停止操作。22:05 才收到首条告警，两者相差两分钟。这段时间可能包含探测间隔和通知延迟，无法据此断定服务只中断了两分钟。</p>
+<p class="sample"><strong>可用的交接记录</strong>　22:03 停止操作成功，22:05 收到首次告警，22:08 核对 ID 一致。仍待确认发起原因、最后一次成功请求和恢复后的首次成功请求。</p>
+<h2>下一次演练怎么验收？</h2>
+<p>按<a href="https://yungcepro.com/guides/gce-deletion-protection/#protection-check" rel="nofollow noopener">同一实例的只读核对步骤</a>记录保护设置和状态，无需尝试删除生产实例。若关注的是业务连续性，另做隔离恢复演练，分别记录备份时间、应用能否读出预期数据以及恢复第一笔正常请求所用的时间。</p>
+<p>云智慧维护这组 Google Cloud 运维笔记。如需<a href="https://t.me/ak6793" rel="nofollow noopener">部署咨询</a>，建议仅提供脱敏时间线，省略项目编号、实例 ID 和完整日志。</p>
+</article>
+</main>
+<footer><p>页面只切换三份教学示例，无需登录 Google Cloud，不读取或操作真实资源。</p></footer>
+<script>
+'use strict';
+(()=>{
+ const byId=k=>document.getElementById(k);
+ const data={
+ same:['7142','7142',byId('verdict').textContent,byId('detail').textContent],
+ changed:['7142','8569','名字相同，资源已经不同','分别核对旧实例和新实例的记录。查旧 ID 对应的最后一次操作，以及新 ID 的创建时间。当前保护值只对当前实例有意义。'],
+ unknown:['未记录','7142','缺少变更前证据，先补旧 ID','从变更单或历史资产清单找出旧的数字 ID。仅凭名称和当前状态，无法判断看到的是原实例还是替代实例。']
+ };
+ const buttons=byId('cases').querySelectorAll('button');
+ for(const button of buttons)button.addEventListener('click',()=>{
+  const key=button.dataset.case;
+  const fields=['previous','current','verdict','detail'];
+  fields.forEach((k,i)=>byId(k).textContent=data[key][i]);
+  byId('advice').dataset.grade=key==='same'?'ok':'hold';
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ });
+ byId('cases').hidden=false;
+})();
+</script>
+</body>
+</html>
