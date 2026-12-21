@@ -27,6 +27,16 @@ ol.steps{padding-left:1.45em;margin:10px 0}ol.steps li+li{margin-top:12px}li::ma
 @media(max-width:334px){.grid{grid-template-columns:1fr}.timeline li{align-items:start}}
 @media print{body{background:white;font-size:13pt}.cases,.lab .meta{display:none}.timeline,.timeline b{color:var(--ink);background:white}.lab{break-inside:avoid}}
 </style>
+
+<style>
+nav.follow-reading{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;border-top:1px solid #afc3cd;margin:2.2rem 0 .6rem;padding:1.1rem 0 0;font:1rem/1.62 system-ui,"Microsoft YaHei",sans-serif;text-align:left;overflow-wrap:anywhere}
+nav.follow-reading a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:0;color:#075868;font:inherit;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+nav.follow-reading a:first-child{font-weight:650}
+nav.follow-reading a:last-child{color:#385364;font-size:.94rem}
+nav.follow-reading a:hover{text-decoration-thickness:2px}
+nav.follow-reading a:focus-visible{outline:3px solid #156a9d;outline-offset:3px}
+@media print{nav.follow-reading{display:none}}
+</style>
 </head>
 <body>
 <main>
@@ -72,6 +82,11 @@ ol.steps{padding-left:1.45em;margin:10px 0}ol.steps li+li{margin-top:12px}li::ma
 <p>按<a href="https://yungcepro.com/guides/gce-deletion-protection/#protection-check" rel="nofollow noopener">同一实例的只读核对步骤</a>记录保护设置和状态，无需尝试删除生产实例。若关注的是业务连续性，另做隔离恢复演练，分别记录备份时间、应用能否读出预期数据以及恢复第一笔正常请求所用的时间。</p>
 <p>云智慧维护这组 Google Cloud 运维笔记。如需<a href="https://t.me/ak6793" rel="nofollow noopener">部署咨询</a>，建议仅提供脱敏时间线，省略项目编号、实例 ID 和完整日志。</p>
 </article>
+
+<nav class="follow-reading" aria-label="延伸阅读">
+<a href="gce-machine-type-maintenance-window.html">更换 GCE 机器类型前，要留出哪些时间？</a>
+<a href="./#read-next">查看全部笔记</a>
+</nav>
 </main>
 <footer><p>页面只切换三份教学示例，无需登录 Google Cloud，不读取或操作真实资源。</p></footer>
 <script>

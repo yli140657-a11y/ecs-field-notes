@@ -1,4 +1,7 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>阿里云 ECS 更换系统盘前的检查清单</title><style>body{font:1.05rem/1.8 system-ui,sans-serif;color:#182132;background:#f5f7fa;margin:0}main{max-width:44rem;margin:auto;padding:3rem 1.25rem}h1,h2{line-height:1.35}a{color:#1454a4}
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>阿里云 ECS 更换系统盘前的检查清单</title>
+<meta name="description" content="更换阿里云 ECS 系统盘前，记录盘与挂载点的对应关系，清点配置、证书和启动顺序，安排维护时间，并用实际请求确认恢复。">
+<link rel="canonical" href="https://yunecs-field-notes.onrender.com/">
+<style>body{font:1.05rem/1.8 system-ui,sans-serif;color:#182132;background:#f5f7fa;margin:0}main{max-width:44rem;margin:auto;padding:3rem 1.25rem}h1,h2{line-height:1.35}a{color:#1454a4}
 main{overflow-wrap:anywhere}
 .notes-jump{display:inline-block;font-size:.92rem;text-underline-offset:.25em}
 .notes{margin-top:2.4rem;padding:1.5rem clamp(1rem,4vw,1.8rem);background:#fff;border:1px solid #dce6ee;border-radius:1rem}
@@ -10,7 +13,7 @@ main{overflow-wrap:anywhere}
 .notes a:visited{color:#574475}
 .notes a:focus-visible,.notes-jump:focus-visible{outline:2px solid #1261b4;outline-offset:3px}
 .notes a:hover{text-decoration-color:currentColor}
-</style><main><a class="notes-jump" href="#read-next">本站另有 9 篇笔记，按问题查阅 ↓</a><h1>阿里云 ECS 更换系统盘前的检查清单</h1><p>更换系统盘前，先确认哪些文件和配置只存在于旧系统盘。即使业务数据放在独立数据盘，应用配置、服务账号和启动脚本也可能仍依赖旧系统。</p><h2>清点系统盘与数据盘</h2><p>记录实例、系统盘和数据盘的标识、挂载点以及启动顺序。核对应用配置、计划任务、日志和证书的保存位置。备份关键数据，并确认快照或外部备份可以在预期环境中恢复。</p><h2>先确定停机和恢复窗口</h2><p>以 ECS 控制台所选实例和镜像显示的限制为准，确认所需的停机时间、登录方式和回退方案。提前记录安全组规则和应用启动步骤，保留可用的控制台访问方式。</p><h2>用实际请求验收</h2><p>新系统启动后，核对数据盘挂载、服务监听、日志和监控。分别验证健康检查及一个代表性的业务请求。若发现数据盘没有挂载，先查设备标识和文件系统，避免误初始化现有盘。</p><p>更多选型与运维说明见 <a href="https://yunecspro.com/">阿里云 ECS 专题站</a>。需要协助可通过 <a href="https://t.me/ak6793">Telegram 咨询</a>。</p><footer>云智慧技术笔记，本文使用 AI 辅助撰写。</footer><nav class="notes" id="read-next" aria-labelledby="notes-title">
+</style></head><body><main><a class="notes-jump" href="#read-next">本站另有 9 篇笔记，按问题查阅 ↓</a><h1>阿里云 ECS 更换系统盘前的检查清单</h1><p>更换系统盘前，先确认哪些文件和配置只存在于旧系统盘。即使业务数据放在独立数据盘，应用配置、服务账号和启动脚本也可能仍依赖旧系统。</p><h2>清点系统盘与数据盘</h2><p>记录实例、系统盘和数据盘的标识、挂载点以及启动顺序。核对应用配置、计划任务、日志和证书的保存位置。备份关键数据，并确认快照或外部备份可以在预期环境中恢复。</p><h2>先确定停机和恢复窗口</h2><p>以 ECS 控制台所选实例和镜像显示的限制为准，确认所需的停机时间、登录方式和回退方案。提前记录安全组规则和应用启动步骤，保留可用的控制台访问方式。</p><h2>用实际请求验收</h2><p>新系统启动后，核对数据盘挂载、服务监听、日志和监控。分别验证健康检查及一个代表性的业务请求。若发现数据盘没有挂载，先查设备标识和文件系统，避免误初始化现有盘。</p><p>更多选型与运维说明见 <a href="https://yunecspro.com/">阿里云 ECS 专题站</a>。需要协助可通过 <a href="https://t.me/ak6793">Telegram 咨询</a>。</p><footer>云智慧技术笔记，本文使用 AI 辅助撰写。</footer><nav class="notes" id="read-next" aria-labelledby="notes-title">
 <h2 id="notes-title">按问题查阅其他笔记</h2>
 <h3>实例与磁盘</h3>
 <ul>
@@ -30,4 +33,4 @@ main{overflow-wrap:anywhere}
 <li><a href="trc20-transfer-status.html">TRC20 转账待确认，如何区分上链和入账？</a></li>
 <li><a href="tron-contract-failure-receipt-dec2.html">从合约回执核对资源、费用和接收条件</a></li>
 </ul>
-</nav></main></html>
+</nav></main></body></html>
